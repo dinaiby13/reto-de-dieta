@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Dieta y Nutrición</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            color: #333;
+        }
+        .container {
+            background-color: #fff;
+            padding: 2em;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            color: #5cb85c;
+            margin-bottom: 0.5em;
+        }
+        p {
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+        .question-box, .result-box, .daily-info-box {
+            margin-top: 1.5em;
+            padding: 1em;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .options button:hover {
+            background-color: #e0e0e0;
+        }
+        .options button.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .options button.wrong {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        .summary-box {
+            text-align: left;
+            margin-top: 2em;
+        }
+        .summary-box h3 {
+            color: #5cb85c;
+        }
+        .summary-box p {
+            font-size: 1em;
+        }
+        .summary-box .correct-answer {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="game-container">
+        <h1>Reto de Dieta y Nutrición</h1>
+        <div id="intro" class="question-box">
+            <p>¡Prepárate para un reto diario de 5 preguntas sobre alimentación saludable y ayuno intermitente! Al final, recibirás tu comida del día y una frase motivadora.</p>
+            <button onclick="startGame()">Comenzar</button>
+        </div>
+
+        <div id="question-area" style="display:none;">
+            <div class="question-box">
+                <p id="question-text"></p>
+                <div id="options-container" class="options"></div>
+            </div>
+        </div>
+
+        <div id="result-area" class="result-box" style="display:none;">
+            <h2>Resultados</h2>
+            <div id="summary"></div>
+            <button onclick="restartGame()">Jugar de nuevo</button>
+        </div>
+
+        <div id="daily-info-area" class="daily-info-box" style="display:none;">
+            <h2>¡Aquí está tu plan para hoy!</h2>
+            <h3 id="daily-meal"></h3>
+            <p id="motivational-quote"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "¿Cuántos vasos de agua se recomienda beber al día?",
+            options: ["2-4 vasos", "5-6 vasos", "8-10 vasos", "12-15 vasos"],
+            answer: "8-10 vasos",
+            explanation: "Beber 8-10 vasos de agua al día es crucial para la hidratación y el correcto funcionamiento del cuerpo."
+        },
+        {
+            question: "¿Qué tipo de grasas se consideran las más saludables?",
+            options: ["Grasas saturadas", "Grasas trans", "Grasas monoinsaturadas y poliinsaturadas", "Grasas hidrogenadas"],
+            answer: "Grasas monoinsaturadas y poliinsaturadas",
+            explanation: "Las grasas monoinsaturadas y poliinsaturadas, presentes en el aguacate y los frutos secos, son beneficiosas para la salud del corazón."
+        },
+        {
+            question: "¿Cuál es un beneficio clave del ayuno intermitente?",
+            options: ["Aumento de peso rápido", "Disminución de la sensibilidad a la insulina", "Reducción de la inflamación", "Pérdida de masa muscular"],
+            answer: "Reducción de la inflamación",
+            explanation: "El ayuno intermitente puede ayudar a reducir la inflamación y mejorar la autofagia, un proceso de limpieza celular."
+        },
+        {
+            question: "¿Qué alimento es una buena fuente de fibra?",
+            options: ["Arroz blanco", "Pan blanco", "Avena", "Helado"],
+            answer: "Avena",
+            explanation: "La avena es una excelente fuente de fibra soluble, que ayuda a la digestión y a mantener los niveles de azúcar en sangre estables."
+        },
+        {
+            question: "¿Cuál es la mejor fuente de proteína vegetal?",
+            options: ["Papas fritas", "Lentejas", "Refrescos", "Carne"],
+            answer: "Lentejas",
+            explanation: "Las lentejas son una de las mejores fuentes de proteína de origen vegetal, además de ser ricas en hierro y fibra."
+        }
+    ];
+
+    const dailyMeals = [
+        {
+            meal: "Desayuno: Un batido de frutas con espinacas y proteína en polvo.",
+            quote: "¡El éxito es la suma de pequeños esfuerzos repetidos día tras día!"
+        },
+        {
+            meal: "Almuerzo: Ensalada de quinoa con vegetales asados y garbanzos.",
+            quote: "Tu cuerpo puede con todo, solo tienes que convencer a tu mente."
+        },
+        {
+            meal: "Cena: Pechuga de pollo a la plancha con brócoli y arroz integral.",
+            quote: "La nutrición es la base de la salud y la vitalidad."
+        }
+    ];
+
+    let currentQuestions = [];
+    let userAnswers = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startGame() {
+        // Shuffle and select 5 random questions
+        currentQuestions = questions.sort(() => 0.5 - Math.random()).slice(0, 5);
+        userAnswers = [];
+        currentQuestionIndex = 0;
+        score = 0;
+
+        document.getElementById('intro').style.display = 'none';
+        document.getElementById('result-area').style.display = 'none';
+        document.getElementById('daily-info-area').style.display = 'none';
+        document.getElementById('question-area').style.display = 'block';
+        
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const questionData = currentQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = questionData.question;
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        questionData.options.forEach(option => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.onclick = () => selectAnswer(option);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectAnswer(selectedOption) {
+        const questionData = currentQuestions[currentQuestionIndex];
+        const isCorrect = (selectedOption === questionData.answer);
+        
+        userAnswers.push({
+            question: questionData.question,
+            userChoice: selectedOption,
+            correctAnswer: questionData.answer,
+            isCorrect: isCorrect
+        });
+
+        if (isCorrect) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+        if (currentQuestionIndex < currentQuestions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('question-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        const summary = document.getElementById('summary');
+        summary.innerHTML = '';
+        
+        const wrongAnswersCount = currentQuestions.length - score;
+        const resultHeader = document.createElement('h3');
+        resultHeader.innerText = `Tuviste ${score} respuestas correctas y ${wrongAnswersCount} incorrectas.`;
+        summary.appendChild(resultHeader);
+
+        userAnswers.forEach(answer => {
+            if (!answer.isCorrect) {
+                const p = document.createElement('p');
+                p.innerHTML = `**Pregunta:** ${answer.question}<br>
+                               **Tu respuesta:** ${answer.userChoice}<br>
+                               **Respuesta correcta:** <span class="correct-answer">${answer.correctAnswer}</span>`;
+                summary.appendChild(p);
+            }
+        });
+
+        showDailyInfo();
+    }
+    
+    function showDailyInfo() {
+        document.getElementById('result-area').style.display = 'none';
+        document.getElementById('daily-info-area').style.display = 'block';
+
+        const randomMeal = dailyMeals[Math.floor(Math.random() * dailyMeals.length)];
+        document.getElementById('daily-meal').innerText = randomMeal.meal;
+        document.getElementById('motivational-quote').innerText = randomMeal.quote;
+    }
+
+    function restartGame() {
+        document.getElementById('result-area').style.display = 'none';
+        document.getElementById('daily-info-area').style.display = 'none';
+        document.getElementById('intro').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
